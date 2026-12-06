@@ -1,0 +1,94 @@
+<div class="vc-sidebar">
+    <div class="d-flex align-items-center gap-2 pb-3 mb-2 border-bottom">
+        <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold" style="width:40px;height:40px;">
+            {{ user.username|slice:":1"|upper }}
+        </div>
+        <div class="overflow-hidden">
+            <div class="fw-bold text-truncate">{{ user.display_name }}</div>
+            <span class="badge badge-role-{{ user.role }} small">{{ user.get_role_display }}</span>
+        </div>
+    </div>
+
+    <div class="vc-sidebar-heading">Dashboards</div>
+    <nav class="nav flex-column">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_main' %}active{% endif %}" href="{% url 'accounts:dashboard_main' %}">
+            <i class="bi bi-grid-1x2-fill"></i> Main Dashboard
+        </a>
+        {% if user.is_volunteer or user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_volunteer' %}active{% endif %}" href="{% url 'accounts:dashboard_volunteer' %}">
+            <i class="bi bi-person-heart"></i> Volunteer Dashboard
+        </a>
+        {% endif %}
+        {% if user.is_organizer or user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_organizer' %}active{% endif %}" href="{% url 'accounts:dashboard_organizer' %}">
+            <i class="bi bi-kanban-fill"></i> Organizer Dashboard
+        </a>
+        {% endif %}
+        {% if user.is_zone_lead or user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_zone_lead' %}active{% endif %}" href="{% url 'accounts:dashboard_zone_lead' %}">
+            <i class="bi bi-geo-alt-fill"></i> Zone Lead Dashboard
+        </a>
+        {% endif %}
+        {% if user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_admin' %}active{% endif %}" href="{% url 'accounts:dashboard_admin' %}">
+            <i class="bi bi-shield-lock-fill"></i> Admin Dashboard
+        </a>
+        {% endif %}
+    </nav>
+
+    <div class="vc-sidebar-heading">Coordination</div>
+    <nav class="nav flex-column">
+        <a class="nav-link {% if request.resolver_match.url_name == 'event_list' or request.resolver_match.url_name == 'event_detail' %}active{% endif %}" href="{% url 'events:event_list' %}">
+            <i class="bi bi-calendar-event-fill"></i> Events
+        </a>
+        {% if user.is_organizer or user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'event_create' %}active{% endif %}" href="{% url 'events:event_create' %}">
+            <i class="bi bi-plus-circle-fill"></i> Create Event
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'shift_manage' or request.resolver_match.url_name == 'shift_create' %}active{% endif %}" href="{% url 'events:shift_manage' %}">
+            <i class="bi bi-sliders"></i> Shift Management
+        </a>
+        {% elif user.is_zone_lead %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'shift_manage' %}active{% endif %}" href="{% url 'events:shift_manage' %}">
+            <i class="bi bi-clock-history"></i> Zone Shifts
+        </a>
+        {% endif %}
+
+        <a class="nav-link {% if request.resolver_match.url_name == 'available_shifts' %}active{% endif %}" href="{% url 'volunteers:available_shifts' %}">
+            <i class="bi bi-calendar2-check-fill"></i> Available Shifts
+        </a>
+
+        {% if user.is_volunteer or user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'my_schedule' %}active{% endif %}" href="{% url 'volunteers:my_schedule' %}">
+            <i class="bi bi-journal-check"></i> My Schedule
+        </a>
+        {% endif %}
+
+        {% if user.is_zone_lead or user.is_organizer or user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'attendance_list' %}active{% endif %}" href="{% url 'attendance:attendance_list' %}">
+            <i class="bi bi-clipboard2-check-fill"></i> Attendance
+        </a>
+        {% endif %}
+
+        <a class="nav-link {% if request.resolver_match.url_name == 'announcement_list' %}active{% endif %}" href="{% url 'announcements:announcement_list' %}">
+            <i class="bi bi-megaphone-fill"></i> Announcements
+        </a>
+    </nav>
+
+    {% if user.is_admin_role or user.is_organizer %}
+    <div class="vc-sidebar-heading">Administration</div>
+    <nav class="nav flex-column">
+        <a class="nav-link {% if request.resolver_match.url_name == 'zone_list' %}active{% endif %}" href="{% url 'events:zone_list' %}">
+            <i class="bi bi-map-fill"></i> Zones
+        </a>
+        {% if user.is_admin_role %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}" href="{% url 'accounts:user_management' %}">
+            <i class="bi bi-people-fill"></i> Manage Users &amp; Roles
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'audit_history' %}active{% endif %}" href="{% url 'accounts:audit_history' %}">
+            <i class="bi bi-activity"></i> Audit History
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</div>

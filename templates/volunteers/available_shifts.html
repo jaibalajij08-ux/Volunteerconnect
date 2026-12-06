@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Available Shifts – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div data-live-shifts-url="{% url 'volunteers:available_shifts_api' %}">
+    <div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-calendar2-check-fill me-2"></i>Available Volunteer Shifts</h2>
+            <p class="mb-0 opacity-90 small">Live shift vacancies update automatically. Conflict and capacity checks run on the server.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div class="vc-live-pill">
+                <span class="vc-live-dot" id="live-status-dot"></span>
+                <span id="live-connection-text">Live Sync Active</span>
+                <span class="opacity-75">&middot; <strong id="live-last-updated">{{ now_display }}</strong></span>
+            </div>
+            <button type="button" id="live-refresh-btn" class="btn btn-light btn-sm fw-semibold text-primary">
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+        </div>
+    </div>
+
+    {% include 'includes/live_status_bar.html' %}
+
+    <div class="vc-card p-4 mb-4">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Search Shifts</label>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Shift, event, or zone...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Zone</label>
+                <select name="zone" class="form-select">
+                    <option value="">All Zones</option>
+                    {% for z in zones %}
+                    <option value="{{ z.id }}" {% if zone_filter == z.id|stringformat:'s' %}selected{% endif %}>{{ z.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-vc-primary flex-grow-1">Filter</button>
+                <a href="{% url 'volunteers:available_shifts' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {% for shift in shifts %}
+        <div class="col-md-6 col-xl-4">
+            <div class="vc-card vc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">{{ shift.zone.name }}</span>
+                        <div id="shift-status-badge-{{ shift.id }}">
+                            <span class="badge rounded-pill {% if shift.status == 'OPEN' %}bg-success-subtle text-success{% elif shift.status == 'FULL' %}bg-warning-subtle text-warning-emphasis{% elif shift.status == 'COMPLETED' %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                {{ shift.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ shift.title }}</h5>
+                    <div class="small fw-semibold text-indigo mb-2">{{ shift.event.title }}</div>
+                    <p class="small text-muted mb-3">{{ shift.description|default:shift.event.description|truncatewords:20 }}</p>
+                    <div class="small text-muted mb-1"><i class="bi bi-calendar3 text-primary me-1"></i>{{ shift.date|date:"D, M d, Y" }}</div>
+                    <div class="small text-muted mb-1"><i class="bi bi-clock text-primary me-1"></i>{{ shift.start_time|time:"H:i" }} &ndash; {{ shift.end_time|time:"H:i" }}</div>
+                    <div class="small text-muted mb-3"><i class="bi bi-geo-alt text-danger me-1"></i>{{ shift.event.location }}</div>
+                </div>
+
+                <div class="pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-3 small">
+                        <span class="fw-bold text-success" id="shift-vacancies-{{ shift.id }}">{{ shift.available_vacancies }} of {{ shift.capacity }} spots left</span>
+                        <span class="text-muted" id="shift-confirmed-{{ shift.id }}">{{ shift.confirmed_count }}/{{ shift.capacity }} filled</span>
+                    </div>
+
+                    {% if user.is_volunteer %}
+                        {% if shift.user_signup_id %}
+                        <form method="post" action="{% url 'volunteers:cancel_signup' shift.user_signup_id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-x-circle me-1"></i>Cancel Registration
+                            </button>
+                        </form>
+                        {% elif shift.status == 'OPEN' %}
+                        <form method="post" action="{% url 'volunteers:register_shift' shift.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-vc-green w-100">
+                                <i class="bi bi-check-circle me-1"></i>Register for Shift
+                            </button>
+                        </form>
+                        {% else %}
+                        <button type="button" class="btn btn-secondary w-100" disabled>{{ shift.get_status_display }}</button>
+                        {% endif %}
+                    {% else %}
+                    <a href="{% url 'events:shift_volunteers' shift.id %}" class="btn btn-outline-primary w-100">View Roster</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="vc-card p-5 text-center text-muted">No shifts match your filters.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

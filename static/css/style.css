@@ -1,0 +1,267 @@
+/* VolunteerConnect – Live Shift Planner Custom Stylesheet
+ * Palette: Blue (#2563EB), Purple (#7C3AED), Green (#10B981), White (#FFFFFF)
+ */
+
+:root {
+    --vc-blue: #2563eb;
+    --vc-indigo: #4f46e5;
+    --vc-purple: #7c3aed;
+    --vc-green: #10b981;
+    --vc-green-dark: #059669;
+    --vc-bg: #f3f6fc;
+    --vc-surface: #ffffff;
+    --vc-text: #1e293b;
+    --vc-muted: #64748b;
+    --vc-border: #e2e8f0;
+    --vc-radius: 16px;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--vc-bg);
+    color: var(--vc-text);
+    min-height: 100vh;
+}
+
+/* Gradient Navbar & Headers */
+.vc-navbar {
+    background: linear-gradient(120deg, #1d4ed8 0%, #6d28d9 55%, #059669 100%);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.22);
+}
+
+.vc-hero-gradient {
+    background: linear-gradient(135deg, #1e3a8a 0%, #5b21b6 55%, #047857 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(79, 70, 229, 0.22);
+}
+
+.vc-page-banner {
+    background: linear-gradient(120deg, #2563eb 0%, #7c3aed 65%, #10b981 100%);
+    color: #ffffff;
+    border-radius: var(--vc-radius);
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.18);
+}
+
+/* Sidebar Navigation */
+.vc-sidebar {
+    background: #ffffff;
+    border-radius: var(--vc-radius);
+    border: 1px solid var(--vc-border);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    padding: 1.15rem;
+}
+
+.vc-sidebar .nav-link {
+    color: #334155;
+    font-weight: 600;
+    border-radius: 12px;
+    padding: 0.62rem 0.9rem;
+    margin-bottom: 0.28rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    transition: all 0.2s ease;
+}
+
+.vc-sidebar .nav-link:hover {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.08));
+    color: var(--vc-indigo);
+    transform: translateX(3px);
+}
+
+.vc-sidebar .nav-link.active {
+    background: linear-gradient(120deg, var(--vc-blue), var(--vc-purple));
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+}
+
+.vc-sidebar-heading {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--vc-muted);
+    font-weight: 700;
+    margin: 0.9rem 0 0.45rem 0.6rem;
+}
+
+/* Rounded Cards & Hover Lift */
+.vc-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius);
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vc-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.12);
+}
+
+/* Colourful KPI Stat Cards */
+.vc-kpi-card {
+    border: none;
+    border-radius: var(--vc-radius);
+    color: #ffffff;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vc-kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+}
+
+.vc-kpi-blue {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+}
+
+.vc-kpi-purple {
+    background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+}
+
+.vc-kpi-indigo {
+    background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+}
+
+.vc-kpi-green {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.vc-kpi-teal {
+    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+}
+
+.vc-kpi-violet-green {
+    background: linear-gradient(135deg, #7c3aed 0%, #10b981 100%);
+}
+
+.vc-kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.vc-kpi-value {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+/* Beautiful Buttons */
+.btn-vc-primary {
+    background: linear-gradient(120deg, var(--vc-blue), var(--vc-purple));
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.5rem 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-vc-primary:hover {
+    filter: brightness(1.08);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+}
+
+.btn-vc-green {
+    background: linear-gradient(120deg, #059669, #10b981);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.btn-vc-green:hover {
+    filter: brightness(1.08);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+}
+
+/* Modern Tables */
+.vc-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    border-bottom: 2px solid var(--vc-border);
+    padding: 0.85rem 1rem;
+}
+
+.vc-table tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.vc-table tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.03);
+}
+
+/* Live Status Pill */
+.vc-live-pill {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.vc-live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: #34d399;
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+    animation: vcPulse 2s infinite;
+}
+
+.vc-live-dot.stale {
+    background-color: #f87171;
+    animation: none;
+}
+
+@keyframes vcPulse {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+    70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* Auth Split Page */
+.vc-auth-card {
+    border: none;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(30, 41, 59, 0.12);
+}
+
+.vc-auth-aside {
+    background: linear-gradient(145deg, #1d4ed8 0%, #6d28d9 55%, #059669 100%);
+    color: #ffffff;
+}
+
+/* Role Badges */
+.badge-role-VOLUNTEER { background-color: #dbeafe; color: #1d4ed8; }
+.badge-role-ORGANIZER { background-color: #ede9fe; color: #6d28d9; }
+.badge-role-ZONE_LEAD { background-color: #d1fae5; color: #047857; }
+.badge-role-ADMIN { background-color: #1e293b; color: #ffffff; }

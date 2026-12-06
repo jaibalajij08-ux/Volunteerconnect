@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}Volunteer Dashboard – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div data-live-dashboard-url="{% url 'accounts:live_dashboard_stats_api' %}">
+    <div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-person-heart me-2"></i>Volunteer Dashboard</h2>
+            <p class="mb-0 opacity-90 small">Welcome, {{ user.display_name }}! Track your confirmed shifts, open opportunities, and attendance.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="vc-live-pill">
+                <span class="vc-live-dot" id="live-status-dot"></span>
+                <span id="live-connection-text">Live Sync Active</span>
+                <span class="opacity-75">&middot; <strong id="live-last-updated">{{ payload.last_updated_display }}</strong></span>
+            </div>
+            <a href="{% url 'volunteers:available_shifts' %}" class="btn btn-light btn-sm fw-semibold text-primary">
+                <i class="bi bi-plus-circle me-1"></i>Find Shifts
+            </a>
+        </div>
+    </div>
+
+    {% include 'includes/live_status_bar.html' %}
+    {% include 'includes/kpi_cards.html' %}
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="vc-card p-4 h-100">
+                <h6 class="fw-bold text-primary mb-2">My Personal Snapshot</h6>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Confirmed Signups</span>
+                    <span class="fw-bold">{{ my_total_signups }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Marked Present</span>
+                    <span class="fw-bold text-success">{{ my_present }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Marked Absent</span>
+                    <span class="fw-bold text-danger">{{ my_absent }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted">Pending Attendance</span>
+                    <span class="fw-bold text-indigo">{{ my_pending }}</span>
+                </div>
+                <a href="{% url 'volunteers:my_schedule' %}" class="btn btn-vc-primary w-100 mt-3">View My Full Schedule</a>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="vc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check text-success me-2"></i>My Upcoming Shifts</h5>
+                    <a href="{% url 'volunteers:my_schedule' %}" class="btn btn-sm btn-outline-primary">Manage Schedule</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Shift</th>
+                                <th>Zone</th>
+                                <th>Date &amp; Time</th>
+                                <th>Attendance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for signup in my_upcoming_signups %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ signup.shift.title }}</div>
+                                    <small class="text-muted">{{ signup.shift.event.title }}</small>
+                                </td>
+                                <td>{{ signup.shift.zone.name }}</td>
+                                <td>
+                                    <div>{{ signup.shift.date|date:"M d, Y" }}</div>
+                                    <small class="text-muted">{{ signup.shift.start_time|time:"H:i" }} - {{ signup.shift.end_time|time:"H:i" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill bg-secondary-subtle text-dark">
+                                        {{ signup.attendance.get_status_display|default:"Pending" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'volunteers:cancel_signup' signup.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.path }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">You have no upcoming shifts yet. Browse available shifts to join!</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>Recommended Open Shifts</h5>
+                    <a href="{% url 'volunteers:available_shifts' %}" class="btn btn-sm btn-outline-success">See All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Shift</th>
+                                <th>Schedule</th>
+                                <th>Vacancies</th>
+                                <th>Register</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sh in recommended_shifts %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ sh.title }}</div>
+                                    <small class="text-muted">{{ sh.event.title }} &middot; {{ sh.zone.name }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ sh.date|date:"M d" }}</div>
+                                    <small class="text-muted">{{ sh.start_time|time:"H:i" }} - {{ sh.end_time|time:"H:i" }}</small>
+                                </td>
+                                <td><span class="badge bg-success-subtle text-success">{{ sh.available_vacancies }} open</span></td>
+                                <td>
+                                    <form method="post" action="{% url 'volunteers:register_shift' sh.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.path }}">
+                                        <button type="submit" class="btn btn-sm btn-vc-green">Sign Up</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No additional open shifts available right now.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="vc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-megaphone-fill text-warning me-2"></i>Announcements</h5>
+                    <a href="{% url 'announcements:announcement_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+                <div id="live-announcements-list">
+                    {% for ann in recent_announcements %}
+                    <div class="p-3 rounded-3 border bg-light-subtle mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold">{{ ann.title }}</span>
+                            <span class="badge rounded-pill bg-info-subtle text-info-emphasis">{{ ann.priority_display }}</span>
+                        </div>
+                        <p class="small text-muted mb-1">{{ ann.message }}</p>
+                        <small class="text-muted">By {{ ann.created_by }} &middot; {{ ann.created_at }}</small>
+                    </div>
+                    {% empty %}
+                    <div class="text-muted small">No recent announcements.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

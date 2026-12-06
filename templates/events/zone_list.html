@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Zones – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-map-fill me-2"></i>Operational Zones</h2>
+        <p class="mb-0 opacity-90 small">Geographical community sectors and assigned Zone Leads.</p>
+    </div>
+    {% if user.is_admin_role %}
+    <a href="{% url 'events:zone_create' %}" class="btn btn-light fw-semibold text-primary">
+        <i class="bi bi-plus-circle-fill me-1"></i>Create Zone
+    </a>
+    {% endif %}
+</div>
+
+<div class="vc-card p-4">
+    <div class="table-responsive">
+        <table class="table vc-table mb-0">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Zone Name</th>
+                    <th>Location Area</th>
+                    <th>Assigned Zone Lead</th>
+                    <th>Events / Shifts</th>
+                    {% if user.is_admin_role %}<th>Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for zone in zones %}
+                <tr>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ zone.code }}</span></td>
+                    <td>
+                        <div class="fw-semibold">{{ zone.name }}</div>
+                        <small class="text-muted">{{ zone.description|truncatewords:14 }}</small>
+                    </td>
+                    <td>{{ zone.location_area|default:"—" }}</td>
+                    <td>
+                        {% if zone.lead %}
+                        <span class="badge badge-role-ZONE_LEAD rounded-pill px-3">{{ zone.lead.display_name }}</span>
+                        {% else %}
+                        <span class="text-muted small">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ zone.event_count }} events &middot; {{ zone.shift_count }} shifts</td>
+                    {% if user.is_admin_role %}
+                    <td>
+                        <a href="{% url 'events:zone_edit' zone.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a href="{% url 'events:zone_delete' zone.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No zones configured yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

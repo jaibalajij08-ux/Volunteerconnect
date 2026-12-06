@@ -1,0 +1,62 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark vc-navbar sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+        {% if user.is_authenticated %}
+        <button class="btn btn-outline-light btn-sm d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        {% endif %}
+
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'accounts:home' %}">
+            <img src="{% static 'images/logo.svg' %}" alt="VolunteerConnect Logo" width="34" height="34">
+            <span>VolunteerConnect <span class="fw-normal opacity-75 d-none d-sm-inline">| Live Shift Planner</span></span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavCollapse" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="topNavCollapse">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 mt-2 mt-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'accounts:home' %}"><i class="bi bi-house-door me-1"></i>Home</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'accounts:dashboard_main' %}"><i class="bi bi-speedometer2 me-1"></i>Main Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'announcements:announcement_list' %}">
+                        <i class="bi bi-megaphone me-1"></i>Announcements
+                        {% if active_announcements_count %}
+                        <span class="badge rounded-pill bg-warning text-dark ms-1">{{ active_announcements_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <span class="badge rounded-pill bg-white text-dark px-3 py-2">
+                        <i class="bi bi-person-circle text-primary me-1"></i>{{ user.display_name }} &middot; {{ user.get_role_display }}
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm ms-lg-1">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </button>
+                    </form>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-light btn-sm fw-semibold text-primary px-3" href="{% url 'accounts:register' %}">
+                        <i class="bi bi-person-plus me-1"></i>Register
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Announcements – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-megaphone-fill me-2"></i>Community Announcements</h2>
+        <p class="mb-0 opacity-90 small">Important operational alerts, event reminders, and organizer updates.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% if can_publish %}
+    <div class="col-lg-4">
+        <div class="vc-card p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-send-fill text-primary me-2"></i>Publish Announcement</h5>
+            <form method="post" action="{% url 'announcements:announcement_create' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Priority</label>
+                    {{ form.priority }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Related Event (Optional)</label>
+                    {{ form.event }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Related Zone (Optional)</label>
+                    {{ form.zone }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Message</label>
+                    {{ form.message }}
+                </div>
+                <div class="form-check mb-3">
+                    {{ form.is_active }}
+                    <label class="form-check-label small" for="{{ form.is_active.id_for_label }}">Visible on dashboards</label>
+                </div>
+                <button type="submit" class="btn btn-vc-primary w-100">Publish Announcement</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="{% if can_publish %}col-lg-8{% else %}col-12{% endif %}">
+        <div class="vc-card p-4 mb-3">
+            <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="small fw-semibold text-muted me-2">Filter Priority:</span>
+                <a href="{% url 'announcements:announcement_list' %}" class="btn btn-sm {% if not priority_filter %}btn-vc-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+                {% for code, label in priority_choices %}
+                <a href="?priority={{ code }}" class="btn btn-sm {% if priority_filter == code %}btn-vc-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+                {% endfor %}
+            </form>
+        </div>
+
+        {% for ann in announcements %}
+        <div class="vc-card p-4 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <span class="badge rounded-pill {% if ann.priority == 'URGENT' %}bg-danger text-white{% elif ann.priority == 'IMPORTANT' %}bg-warning text-dark{% else %}bg-info-subtle text-info-emphasis{% endif %} me-2">
+                        {{ ann.get_priority_display }}
+                    </span>
+                    {% if ann.zone %}<span class="badge bg-light text-dark border me-1">{{ ann.zone.name }}</span>{% endif %}
+                    {% if ann.event %}<span class="badge bg-primary-subtle text-primary">{{ ann.event.title }}</span>{% endif %}
+                </div>
+                {% if can_publish %}
+                <form method="post" action="{% url 'announcements:announcement_delete' ann.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+                {% endif %}
+            </div>
+            <h5 class="fw-bold mb-2">{{ ann.title }}</h5>
+            <p class="text-muted mb-2">{{ ann.message }}</p>
+            <div class="small text-muted">
+                Posted by <strong>{{ ann.created_by.display_name|default:"Organizer" }}</strong> on {{ ann.created_at|date:"M d, Y H:i" }}
+            </div>
+        </div>
+        {% empty %}
+        <div class="vc-card p-5 text-center text-muted">No announcements available right now.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

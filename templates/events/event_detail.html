@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }} – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="badge bg-white text-primary rounded-pill mb-2">{{ event.zone.name }} &middot; {{ event.get_status_display }}</span>
+        <h2 class="fw-bold mb-1">{{ event.title }}</h2>
+        <p class="mb-0 opacity-90 small">
+            <i class="bi bi-geo-alt me-1"></i>{{ event.location }} &middot;
+            <i class="bi bi-calendar3 ms-2 me-1"></i>{{ event.start_date|date:"M d, Y" }} &ndash; {{ event.end_date|date:"M d, Y" }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'events:event_list' %}" class="btn btn-outline-light btn-sm">All Events</a>
+        {% if user.is_organizer or user.is_admin_role %}
+        <a href="{% url 'events:shift_create' %}?event={{ event.id }}" class="btn btn-light btn-sm fw-semibold text-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add Shift
+        </a>
+        <a href="{% url 'events:event_edit' event.id %}" class="btn btn-dark btn-sm">Edit Event</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="vc-card p-4 mb-4">
+    <h5 class="fw-bold mb-2">Event Description</h5>
+    <p class="text-muted mb-0">{{ event.description }}</p>
+</div>
+
+<div class="vc-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Scheduled Shifts</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table vc-table mb-0">
+            <thead>
+                <tr>
+                    <th>Shift</th>
+                    <th>Zone</th>
+                    <th>Date &amp; Time</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for shift in shifts %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ shift.title }}</div>
+                        <small class="text-muted">{{ shift.description|truncatewords:12 }}</small>
+                    </td>
+                    <td>{{ shift.zone.name }}</td>
+                    <td>
+                        <div>{{ shift.date|date:"M d, Y" }}</div>
+                        <small class="text-muted">{{ shift.start_time|time:"H:i" }} - {{ shift.end_time|time:"H:i" }}</small>
+                    </td>
+                    <td>
+                        <span class="fw-bold text-primary">{{ shift.available_vacancies }}</span> open
+                        <small class="text-muted">({{ shift.confirmed_count }}/{{ shift.capacity }} filled)</small>
+                    </td>
+                    <td><span class="badge rounded-pill bg-primary-subtle text-primary">{{ shift.get_status_display }}</span></td>
+                    <td>
+                        {% if user.is_volunteer %}
+                            {% if shift.id in user_shift_ids %}
+                                <span class="badge bg-success text-white px-3 py-2">Registered</span>
+                            {% elif shift.status == 'OPEN' %}
+                                <form method="post" action="{% url 'volunteers:register_shift' shift.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.path }}">
+                                    <button type="submit" class="btn btn-sm btn-vc-green">Register</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted small">{{ shift.get_status_display }}</span>
+                            {% endif %}
+                        {% elif user.is_organizer or user.is_admin_role %}
+                            <a href="{% url 'events:shift_volunteers' shift.id %}" class="btn btn-sm btn-outline-primary">Roster</a>
+                            <a href="{% url 'events:shift_edit' shift.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        {% else %}
+                            <a href="{% url 'events:shift_volunteers' shift.id %}" class="btn btn-sm btn-outline-primary">Roster</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No shifts have been created for this event yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Register – VolunteerConnect{% endblock %}
+
+{% block public_content %}
+<div class="row justify-content-center py-3">
+    <div class="col-lg-10 col-xl-9">
+        <div class="card vc-auth-card">
+            <div class="row g-0">
+                <div class="col-md-4 vc-auth-aside p-4 p-lg-5 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge bg-white text-success rounded-pill px-3 py-2 mb-3 fw-semibold">Volunteer Registration</span>
+                        <h2 class="fw-bold mb-3">Make an Impact</h2>
+                        <p class="opacity-90 small">
+                            Create your VolunteerConnect account to browse community events, book available shifts, and coordinate in real time.
+                        </p>
+                    </div>
+                    <div class="small opacity-75">
+                        New registrations receive the <strong>Volunteer</strong> role. Administrators can assign Organizer or Zone Lead permissions.
+                    </div>
+                </div>
+                <div class="col-md-8 bg-white p-4 p-lg-5">
+                    <h3 class="fw-bold mb-1">Create Volunteer Account</h3>
+                    <p class="text-muted small mb-4">Fill in your details to get started.</p>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">First Name</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">Last Name</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username</label>
+                                {{ form.username }}
+                                {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">Email Address</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.phone.id_for_label }}" class="form-label fw-semibold">Phone (Optional)</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.skills.id_for_label }}" class="form-label fw-semibold">Skills (Optional)</label>
+                                {{ form.skills }}
+                                {% if form.skills.errors %}<div class="text-danger small mt-1">{{ form.skills.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold">Password</label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold">Confirm Password</label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-vc-green w-100 py-2 mt-4 mb-3">
+                            <i class="bi bi-person-check-fill me-2"></i>Register Account
+                        </button>
+                    </form>
+
+                    <div class="text-center small text-muted">
+                        Already registered?
+                        <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign in here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

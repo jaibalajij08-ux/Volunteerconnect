@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Zone Lead Dashboard – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div data-live-dashboard-url="{% url 'accounts:live_dashboard_stats_api' %}">
+    <div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-geo-alt-fill me-2"></i>Zone Lead Dashboard</h2>
+            <p class="mb-0 opacity-90 small">Monitor your assigned zone(s), track volunteer rosters, and mark live attendance.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="vc-live-pill">
+                <span class="vc-live-dot" id="live-status-dot"></span>
+                <span id="live-connection-text">Live Sync Active</span>
+                <span class="opacity-75">&middot; <strong id="live-last-updated">{{ payload.last_updated_display }}</strong></span>
+            </div>
+            <a href="{% url 'attendance:attendance_list' %}" class="btn btn-light btn-sm fw-semibold text-primary">
+                <i class="bi bi-clipboard2-check me-1"></i>Mark Attendance
+            </a>
+        </div>
+    </div>
+
+    {% include 'includes/live_status_bar.html' %}
+    {% include 'includes/kpi_cards.html' %}
+
+    <div class="vc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-map-fill text-success me-2"></i>Assigned Operational Zones</h5>
+        {% if assigned_zones %}
+        <div class="row g-3">
+            {% for zone in assigned_zones %}
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 border bg-light-subtle h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold">{{ zone.name }}</span>
+                        <span class="badge bg-success-subtle text-success">{{ zone.code }}</span>
+                    </div>
+                    <div class="small text-muted">{{ zone.location_area|default:"Community Area" }}</div>
+                    <p class="small text-muted mb-0 mt-1">{{ zone.description|truncatewords:18 }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning mb-0">
+            No zones are currently assigned to your account. Ask an Administrator to assign you as Zone Lead on the Zones page.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Zone Shifts</h5>
+                    <a href="{% url 'events:shift_manage' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Shift</th>
+                                <th>Zone</th>
+                                <th>Schedule</th>
+                                <th>Filled</th>
+                                <th>Roster</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sh in zone_shifts %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ sh.title }}</div>
+                                    <small class="text-muted">{{ sh.event.title }}</small>
+                                </td>
+                                <td>{{ sh.zone.name }}</td>
+                                <td>{{ sh.date|date:"M d" }} ({{ sh.start_time|time:"H:i" }}-{{ sh.end_time|time:"H:i" }})</td>
+                                <td>{{ sh.confirmed_count }} / {{ sh.capacity }}</td>
+                                <td><a href="{% url 'events:shift_volunteers' sh.id %}" class="btn btn-sm btn-outline-secondary">Roster</a></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-3">No shifts scheduled in your assigned zone(s).</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="vc-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-check text-success me-2"></i>Pending Attendance</h5>
+                    <a href="{% url 'attendance:attendance_list' %}" class="btn btn-sm btn-outline-success">Full Roster</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Volunteer</th>
+                                <th>Shift</th>
+                                <th>Mark</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in pending_attendance %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ rec.volunteer.display_name }}</div>
+                                    <small class="text-muted">@{{ rec.volunteer.username }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ rec.shift.title }}</div>
+                                    <small class="text-muted">{{ rec.shift.date|date:"M d" }}</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <form method="post" action="{% url 'attendance:mark_attendance' rec.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="PRESENT">
+                                            <input type="hidden" name="next" value="{{ request.path }}">
+                                            <button type="submit" class="btn btn-sm btn-success">Present</button>
+                                        </form>
+                                        <form method="post" action="{% url 'attendance:mark_attendance' rec.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="ABSENT">
+                                            <input type="hidden" name="next" value="{{ request.path }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Absent</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">All zone attendance records are up to date.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="vc-card p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-people text-primary me-2"></i>Volunteers in Your Zone</h6>
+                <ul class="list-group list-group-flush">
+                    {% for vol in zone_volunteers %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span>{{ vol.display_name }} <small class="text-muted">(@{{ vol.username }})</small></span>
+                        <small class="text-muted">{{ vol.phone|default:vol.email }}</small>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item px-0 text-muted small">No volunteers currently signed up in your zone.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

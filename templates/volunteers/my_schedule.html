@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}My Schedule – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-journal-check me-2"></i>My Volunteer Schedule</h2>
+        <p class="mb-0 opacity-90 small">Review your confirmed shifts, attendance records, and past registrations.</p>
+    </div>
+    <a href="{% url 'volunteers:available_shifts' %}" class="btn btn-light fw-semibold text-primary">
+        <i class="bi bi-plus-circle me-1"></i>Browse Open Shifts
+    </a>
+</div>
+
+<div class="vc-card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-calendar-check text-success me-2"></i>Upcoming Confirmed Shifts</h5>
+    <div class="table-responsive">
+        <table class="table vc-table mb-0">
+            <thead>
+                <tr>
+                    <th>Shift &amp; Event</th>
+                    <th>Zone &amp; Location</th>
+                    <th>Date &amp; Time</th>
+                    <th>Attendance</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for signup in upcoming_signups %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ signup.shift.title }}</div>
+                        <small class="text-muted">{{ signup.shift.event.title }}</small>
+                    </td>
+                    <td>
+                        <div>{{ signup.shift.zone.name }}</div>
+                        <small class="text-muted">{{ signup.shift.event.location }}</small>
+                    </td>
+                    <td>
+                        <div>{{ signup.shift.date|date:"D, M d, Y" }}</div>
+                        <small class="text-muted">{{ signup.shift.start_time|time:"H:i" }} - {{ signup.shift.end_time|time:"H:i" }}</small>
+                    </td>
+                    <td>
+                        <span class="badge rounded-pill {% if signup.attendance.status == 'PRESENT' %}bg-success-subtle text-success{% elif signup.attendance.status == 'ABSENT' %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-dark{% endif %}">
+                            {{ signup.attendance.get_status_display|default:"Pending" }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if signup.shift.status != 'COMPLETED' %}
+                        <form method="post" action="{% url 'volunteers:cancel_signup' signup.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">You have no upcoming shifts scheduled.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="vc-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Past Confirmed Shifts</h6>
+            <div class="table-responsive">
+                <table class="table vc-table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Shift</th>
+                            <th>Date</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for signup in past_signups %}
+                        <tr>
+                            <td>{{ signup.shift.title }}</td>
+                            <td>{{ signup.shift.date|date:"M d, Y" }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ signup.attendance.get_status_display|default:"Pending" }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">No past shifts yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="vc-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-x-circle text-secondary me-2"></i>Cancelled Registrations</h6>
+            <div class="table-responsive">
+                <table class="table vc-table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Shift</th>
+                            <th>Date</th>
+                            <th>Cancelled At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for signup in cancelled_signups %}
+                        <tr>
+                            <td>{{ signup.shift.title }}</td>
+                            <td>{{ signup.shift.date|date:"M d, Y" }}</td>
+                            <td><small class="text-muted">{{ signup.cancelled_at|date:"M d, H:i" }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">No cancelled registrations.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

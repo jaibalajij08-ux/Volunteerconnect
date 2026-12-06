@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Administrator Dashboard – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div data-live-dashboard-url="{% url 'accounts:live_dashboard_stats_api' %}">
+    <div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill me-2"></i>Administrator Dashboard</h2>
+            <p class="mb-0 opacity-90 small">Full platform governance: user roles, operational zones, events, shifts, and audit logs.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="vc-live-pill">
+                <span class="vc-live-dot" id="live-status-dot"></span>
+                <span id="live-connection-text">Live Sync Active</span>
+                <span class="opacity-75">&middot; <strong id="live-last-updated">{{ payload.last_updated_display }}</strong></span>
+            </div>
+            <a href="{% url 'accounts:user_management' %}" class="btn btn-light btn-sm fw-semibold text-primary">
+                <i class="bi bi-people me-1"></i>Manage Users
+            </a>
+            <a href="{% url 'accounts:audit_history' %}" class="btn btn-dark btn-sm fw-semibold">
+                <i class="bi bi-activity me-1"></i>Audit History
+            </a>
+        </div>
+    </div>
+
+    {% include 'includes/live_status_bar.html' %}
+    {% include 'includes/kpi_cards.html' %}
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="vc-card p-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-primary me-2"></i>Accounts by Role</h6>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span>Volunteers</span><span class="badge badge-role-VOLUNTEER rounded-pill px-3">{{ role_counts.volunteers }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span>Organizers</span><span class="badge badge-role-ORGANIZER rounded-pill px-3">{{ role_counts.organizers }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span>Zone Leads</span><span class="badge badge-role-ZONE_LEAD rounded-pill px-3">{{ role_counts.zone_leads }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span>Administrators</span><span class="badge badge-role-ADMIN rounded-pill px-3">{{ role_counts.admins }}</span>
+                </div>
+                <a href="{% url 'accounts:user_management' %}" class="btn btn-vc-primary w-100 mt-3">Assign Roles &amp; Users</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="vc-card p-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart-fill text-purple me-2" style="color:#7c3aed;"></i>Shift Distribution</h6>
+                <div style="height:220px;"><canvas id="chart-shift-status"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="vc-card p-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-clipboard-check-fill text-success me-2"></i>Attendance Overview</h6>
+                <div style="height:220px;"><canvas id="chart-attendance"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="vc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-map-fill text-success me-2"></i>Zones Summary</h5>
+                    <a href="{% url 'events:zone_list' %}" class="btn btn-sm btn-outline-primary">Manage Zones</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Zone</th>
+                                <th>Zone Lead</th>
+                                <th>Events</th>
+                                <th>Shifts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for z in zones %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ z.name }}</div>
+                                    <small class="text-muted">{{ z.code }}</small>
+                                </td>
+                                <td>{{ z.lead.display_name|default:"Unassigned" }}</td>
+                                <td>{{ z.event_count }}</td>
+                                <td>{{ z.shift_count }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No zones configured.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="vc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-activity text-primary me-2"></i>Latest Audit Trail</h5>
+                    <a href="{% url 'accounts:audit_history' %}" class="btn btn-sm btn-outline-dark">Full Audit Log</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Actor</th>
+                                <th>Action</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_audits %}
+                            <tr>
+                                <td><small class="text-muted">{{ log.timestamp|date:"M d H:i:s" }}</small></td>
+                                <td>{{ log.actor_username|default:"System" }}</td>
+                                <td>
+                                    <div class="fw-semibold small">{{ log.action_type }}</div>
+                                    <small class="text-muted">{{ log.details|truncatechars:60 }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill {% if log.result == 'ACCEPTED' %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">
+                                        {{ log.result }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No audit entries recorded yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ payload.charts|json_script:"vc-initial-charts-data" }}
+<script>
+    window.VC_INITIAL_CHARTS = JSON.parse(document.getElementById('vc-initial-charts-data').textContent);
+</script>
+{% endblock %}

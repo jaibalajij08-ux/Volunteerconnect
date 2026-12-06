@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="vc-page-banner mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-clock-fill me-2"></i>{{ page_title }}</h2>
+        <p class="mb-0 opacity-90 small">Set date, time window, zone, and maximum volunteer capacity.</p>
+    </div>
+    <a href="{% url 'events:shift_manage' %}" class="btn btn-outline-light btn-sm">Back to Shifts</a>
+</div>
+
+<div class="vc-card p-4">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Event</label>
+                {{ form.event }}
+                {% if form.event.errors %}<div class="text-danger small mt-1">{{ form.event.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Operational Zone</label>
+                {{ form.zone }}
+                {% if form.zone.errors %}<div class="text-danger small mt-1">{{ form.zone.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Shift Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Capacity</label>
+                {{ form.capacity }}
+                {% if form.capacity.errors %}<div class="text-danger small mt-1">{{ form.capacity.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Status</label>
+                {{ form.status }}
+                {% if form.status.errors %}<div class="text-danger small mt-1">{{ form.status.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Shift Date</label>
+                {{ form.date }}
+                {% if form.date.errors %}<div class="text-danger small mt-1">{{ form.date.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Start Time</label>
+                {{ form.start_time }}
+                {% if form.start_time.errors %}<div class="text-danger small mt-1">{{ form.start_time.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">End Time</label>
+                {{ form.end_time }}
+                {% if form.end_time.errors %}<div class="text-danger small mt-1">{{ form.end_time.errors }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Duties &amp; Notes</label>
+                {{ form.description }}
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-vc-primary px-4">{{ submit_label }}</button>
+            <a href="{% url 'events:shift_manage' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

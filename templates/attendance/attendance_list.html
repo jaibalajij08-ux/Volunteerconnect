@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Management – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-clipboard2-check-fill me-2"></i>Volunteer Attendance</h2>
+        <p class="mb-0 opacity-90 small">Mark volunteers Present or Absent and review attendance history by zone and shift.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-white text-dark px-3 py-2">Total: {{ summary.total }}</span>
+        <span class="badge bg-success px-3 py-2">Present: {{ summary.present }}</span>
+        <span class="badge bg-danger px-3 py-2">Absent: {{ summary.absent }}</span>
+        <span class="badge bg-dark px-3 py-2">Pending: {{ summary.pending }}</span>
+    </div>
+</div>
+
+<div class="vc-card p-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Search</label>
+            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Volunteer or shift...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Zone</label>
+            <select name="zone" class="form-select">
+                <option value="">All Accessible Zones</option>
+                {% for z in zones %}
+                <option value="{{ z.id }}" {% if zone_filter == z.id|stringformat:'s' %}selected{% endif %}>{{ z.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Shift</label>
+            <select name="shift" class="form-select">
+                <option value="">All Shifts</option>
+                {% for sh in shifts %}
+                <option value="{{ sh.id }}" {% if shift_filter == sh.id|stringformat:'s' %}selected{% endif %}>{{ sh.title }} ({{ sh.date|date:"M d" }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                {% for code, label in status_choices %}
+                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-vc-primary flex-grow-1">Filter</button>
+            <a href="{% url 'attendance:attendance_list' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="vc-card p-4">
+    <div class="table-responsive">
+        <table class="table vc-table mb-0">
+            <thead>
+                <tr>
+                    <th>Volunteer</th>
+                    <th>Shift &amp; Zone</th>
+                    <th>Schedule</th>
+                    <th>Current Status</th>
+                    <th>Marked By</th>
+                    {% if can_mark %}<th>Update Attendance</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in records %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ rec.volunteer.display_name }}</div>
+                        <small class="text-muted">@{{ rec.volunteer.username }}</small>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ rec.shift.title }}</div>
+                        <small class="text-muted">{{ rec.shift.event.title }} &middot; {{ rec.shift.zone.name }}</small>
+                    </td>
+                    <td>
+                        <div>{{ rec.shift.date|date:"M d, Y" }}</div>
+                        <small class="text-muted">{{ rec.shift.start_time|time:"H:i" }} - {{ rec.shift.end_time|time:"H:i" }}</small>
+                    </td>
+                    <td>
+                        <span class="badge rounded-pill {% if rec.status == 'PRESENT' %}bg-success-subtle text-success{% elif rec.status == 'ABSENT' %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-dark{% endif %}">
+                            {{ rec.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if rec.marked_by %}
+                        <div class="small fw-semibold">{{ rec.marked_by.display_name }}</div>
+                        <small class="text-muted">{{ rec.marked_at|date:"M d, H:i" }}</small>
+                        {% else %}
+                        <span class="text-muted small">Not marked</span>
+                        {% endif %}
+                    </td>
+                    {% if can_mark %}
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <form method="post" action="{% url 'attendance:mark_attendance' rec.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="PRESENT">
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="btn btn-sm btn-success">Present</button>
+                            </form>
+                            <form method="post" action="{% url 'attendance:mark_attendance' rec.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="ABSENT">
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Absent</button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No attendance records match your filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <div class="vc-kpi-card vc-kpi-blue h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold text-uppercase">Total Volunteers</div>
+                    <div class="vc-kpi-value mt-1" id="kpi-total-volunteers">{{ stats.total_volunteers }}</div>
+                    <small class="text-white-50">Active registered volunteers</small>
+                </div>
+                <div class="vc-kpi-icon"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="vc-kpi-card vc-kpi-purple h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold text-uppercase">Total Events</div>
+                    <div class="vc-kpi-value mt-1" id="kpi-total-events">{{ stats.total_events }}</div>
+                    <small class="text-white-50">Scheduled community events</small>
+                </div>
+                <div class="vc-kpi-icon"><i class="bi bi-calendar-event-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="vc-kpi-card vc-kpi-indigo h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold text-uppercase">Active Shifts</div>
+                    <div class="vc-kpi-value mt-1" id="kpi-active-shifts">{{ stats.active_shifts }}</div>
+                    <small class="text-white-50">Open &amp; full upcoming shifts</small>
+                </div>
+                <div class="vc-kpi-icon"><i class="bi bi-clock-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="vc-kpi-card vc-kpi-green h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold text-uppercase">Available Vacancies</div>
+                    <div class="vc-kpi-value mt-1" id="kpi-available-vacancies">{{ stats.available_vacancies }}</div>
+                    <small class="text-white-50">Open volunteer slots right now</small>
+                </div>
+                <div class="vc-kpi-icon"><i class="bi bi-person-plus-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="vc-kpi-card vc-kpi-teal h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold text-uppercase">Completed Shifts</div>
+                    <div class="vc-kpi-value mt-1" id="kpi-completed-shifts">{{ stats.completed_shifts }}</div>
+                    <small class="text-white-50">Finished volunteer shifts</small>
+                </div>
+                <div class="vc-kpi-icon"><i class="bi bi-check2-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="vc-kpi-card vc-kpi-violet-green h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold text-uppercase">Attendance Statistics</div>
+                    <div class="vc-kpi-value mt-1" id="kpi-attendance-rate">{{ stats.attendance_rate }}%</div>
+                    <small class="text-white-50" id="kpi-attendance-detail">{{ stats.present_count }} Present / {{ stats.absent_count }} Absent</small>
+                </div>
+                <div class="vc-kpi-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>

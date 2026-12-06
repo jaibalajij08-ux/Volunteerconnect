@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users &amp; Roles – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-people-fill me-2"></i>User &amp; Role Management</h2>
+        <p class="mb-0 opacity-90 small">Assign Volunteer, Organizer, Zone Lead, or Administrator roles securely.</p>
+    </div>
+</div>
+
+<div class="vc-card p-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Search Users</label>
+            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Username, name, or email...">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Filter by Role</label>
+            <select name="role" class="form-select">
+                <option value="">All Roles</option>
+                {% for code, label in role_choices %}
+                <option value="{{ code }}" {% if role_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-vc-primary flex-grow-1">Filter</button>
+            <a href="{% url 'accounts:user_management' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="vc-card p-4">
+    <div class="table-responsive">
+        <table class="table vc-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Email / Phone</th>
+                    <th>Current Role</th>
+                    <th>Update Role &amp; Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in users_list %}
+                <tr>
+                    <td class="text-muted">#{{ account.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ account.display_name }}</div>
+                        <small class="text-muted">@{{ account.username }}</small>
+                    </td>
+                    <td>
+                        <div>{{ account.email|default:"—" }}</div>
+                        <small class="text-muted">{{ account.phone|default:"" }}</small>
+                    </td>
+                    <td>
+                        <span class="badge badge-role-{{ account.role }} rounded-pill px-3 py-1">{{ account.get_role_display }}</span>
+                        {% if not account.is_active %}
+                        <span class="badge bg-danger-subtle text-danger rounded-pill ms-1">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'accounts:update_user_role' account.id %}" class="d-flex flex-wrap align-items-center gap-2">
+                            {% csrf_token %}
+                            <select name="role" class="form-select form-select-sm" style="width:auto;">
+                                {% for code, label in role_choices %}
+                                <option value="{{ code }}" {% if account.role == code %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="active-{{ account.id }}" {% if account.is_active %}checked{% endif %}>
+                                <label class="form-check-label small" for="active-{{ account.id }}">Active</label>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-vc-green">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No matching users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

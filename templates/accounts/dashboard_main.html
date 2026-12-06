@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Main Live Dashboard – VolunteerConnect{% endblock %}
+
+{% block content %}
+<div data-live-dashboard-url="{% url 'accounts:live_dashboard_stats_api' %}">
+    <div class="vc-page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2"></i>Main Live Coordination Dashboard</h2>
+            <p class="mb-0 opacity-90 small">Real-time overview of volunteers, events, shift vacancies, and attendance across all zones.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="vc-live-pill">
+                <span class="vc-live-dot" id="live-status-dot"></span>
+                <span id="live-connection-text">Live Sync Active</span>
+                <span class="opacity-75">&middot; Updated: <strong id="live-last-updated">{{ payload.last_updated_display }}</strong></span>
+            </div>
+            <button type="button" id="live-refresh-btn" class="btn btn-light btn-sm fw-semibold text-primary">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+            <a href="{% url role_dashboard_url %}" class="btn btn-dark btn-sm fw-semibold">
+                <i class="bi bi-person-badge me-1"></i>My Role Dashboard
+            </a>
+        </div>
+    </div>
+
+    {% include 'includes/live_status_bar.html' %}
+    {% include 'includes/kpi_cards.html' %}
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="vc-card p-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Shifts by Status</h6>
+                <div style="height: 230px;"><canvas id="chart-shift-status"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="vc-card p-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-purple me-2" style="color:#7c3aed;"></i>Volunteers by Zone</h6>
+                <div style="height: 230px;"><canvas id="chart-zone-signups"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="vc-card p-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-clipboard-data-fill text-success me-2"></i>Attendance Breakdown</h6>
+                <div style="height: 230px;"><canvas id="chart-attendance"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <div class="vc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-calendar2-week text-primary me-2"></i>Upcoming Shifts</h5>
+                    <a href="{% url 'volunteers:available_shifts' %}" class="btn btn-sm btn-outline-primary">Browse All Shifts</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Shift / Event</th>
+                                <th>Zone</th>
+                                <th>Schedule</th>
+                                <th>Vacancies</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="live-upcoming-shifts-body">
+                            {% for sh in upcoming_shifts %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ sh.title }}</div>
+                                    <small class="text-muted">{{ sh.event_title }}</small>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">{{ sh.zone_name }}</span></td>
+                                <td>
+                                    <div>{{ sh.date_display }}</div>
+                                    <small class="text-muted">{{ sh.time_display }}</small>
+                                </td>
+                                <td><span class="fw-bold text-primary">{{ sh.vacancies }}</span> <small class="text-muted">/ {{ sh.capacity }} open</small></td>
+                                <td><span class="badge rounded-pill bg-success-subtle text-success">{{ sh.status_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-3">No upcoming shifts scheduled.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="vc-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-success me-2"></i>Recent Registrations</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table vc-table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Volunteer</th>
+                                <th>Shift</th>
+                                <th>Status</th>
+                                <th>Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="live-recent-registrations-body">
+                            {% for reg in recent_registrations %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ reg.volunteer_name }}</div>
+                                    <small class="text-muted">@{{ reg.volunteer_username }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ reg.shift_title }}</div>
+                                    <small class="text-muted">{{ reg.event_title }}</small>
+                                </td>
+                                <td><span class="badge rounded-pill bg-success-subtle text-success">{{ reg.status_display }}</span></td>
+                                <td><small class="text-muted">{{ reg.timestamp }}</small></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No recent registrations yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="vc-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-megaphone-fill text-warning me-2"></i>Recent Announcements</h5>
+                    <a href="{% url 'announcements:announcement_list' %}" class="btn btn-sm btn-outline-secondary">All</a>
+                </div>
+                <div id="live-announcements-list">
+                    {% for ann in recent_announcements %}
+                    <div class="p-3 rounded-3 border bg-light-subtle mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold">{{ ann.title }}</span>
+                            <span class="badge rounded-pill bg-info-subtle text-info-emphasis">{{ ann.priority_display }}</span>
+                        </div>
+                        <p class="small text-muted mb-1">{{ ann.message }}</p>
+                        <small class="text-muted">By {{ ann.created_by }} &middot; {{ ann.created_at }}</small>
+                    </div>
+                    {% empty %}
+                    <div class="text-muted small py-2">No active announcements.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ payload.charts|json_script:"vc-initial-charts-data" }}
+<script>
+    window.VC_INITIAL_CHARTS = JSON.parse(document.getElementById('vc-initial-charts-data').textContent);
+</script>
+{% endblock %}
